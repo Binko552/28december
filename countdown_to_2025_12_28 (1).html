@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Отсчёт до 28 декабря 2025</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:linear-gradient(90deg,#7c3aed,#06b6d4);
+      --glass: rgba(255,255,255,0.04);
+      --muted: #9aa4b2;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background: radial-gradient(ellipse at 10% 10%, rgba(124,58,237,0.12), transparent 10%),
+                  radial-gradient(ellipse at 90% 90%, rgba(6,182,212,0.08), transparent 10%),
+                  var(--bg);
+      color:#e6eef6;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      padding:20px;
+    }
+    .card{
+      width:100%;max-width:860px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;padding:32px;box-shadow:0 8px 30px rgba(2,6,23,0.6);backdrop-filter:blur(6px);
+      border:1px solid rgba(255,255,255,0.03);
+      text-align:center;
+    }
+    h1{margin:0 0 18px 0;font-size:28px;font-weight:600;letter-spacing:0.2px;color:#ffffff}
+    .countdown{
+      display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+    }
+    .unit{
+      background:var(--card);min-width:120px;padding:18px;border-radius:12px;text-align:center;border:1px solid rgba(255,255,255,0.03);
+      box-shadow:0 6px 18px rgba(2,6,23,0.5);
+    }
+    .num{font-size:34px;font-weight:800;margin:0;}
+    .label{font-size:13px;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:1px}
+    .footer{margin-top:20px;text-align:center;color:var(--muted);font-size:13px}
+    .expired{padding:20px;border-radius:10px;background:linear-gradient(90deg, rgba(124,58,237,0.12), rgba(6,182,212,0.06));color:#fff;font-weight:700}
+    @media (max-width:520px){
+      .unit{min-width:86px;padding:12px}
+      .num{font-size:24px}
+      h1{font-size:20px}
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>До нашей встречи осталось всего</h1>
+
+    <div class="countdown" id="countdown">
+      <div class="unit"><p class="num" id="days">0</p><div class="label">Дней</div></div>
+      <div class="unit"><p class="num" id="hours">0</p><div class="label">Часов</div></div>
+      <div class="unit"><p class="num" id="minutes">0</p><div class="label">Минут</div></div>
+      <div class="unit"><p class="num" id="seconds">0</p><div class="label">Секунд</div></div>
+    </div>
+
+    <div class="footer" id="footer">Часовой пояс: местный (браузер)</div>
+  </div>
+
+  <script>
+    const targetIso = '2025-12-28T00:00:00+01:00';
+    const target = new Date(targetIso);
+
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    const countdownContainer = document.getElementById('countdown');
+    const footer = document.getElementById('footer');
+
+    function update(){
+      const now = new Date();
+      let diff = target.getTime() - now.getTime();
+
+      if (diff <= 0) {
+        countdownContainer.innerHTML = '<div class="expired">Мы уже встретились — пора праздновать! 🎉</div>';
+        footer.textContent = 'Дата наступила: ' + target.toLocaleString();
+        clearInterval(timer);
+        return;
+      }
+
+      const sec = Math.floor(diff / 1000);
+      const days = Math.floor(sec / (3600 * 24));
+      const hours = Math.floor((sec % (3600 * 24)) / 3600);
+      const minutes = Math.floor((sec % 3600) / 60);
+      const seconds = sec % 60;
+
+      daysEl.textContent = String(days).padStart(2,'0');
+      hoursEl.textContent = String(hours).padStart(2,'0');
+      minutesEl.textContent = String(minutes).padStart(2,'0');
+      secondsEl.textContent = String(seconds).padStart(2,'0');
+
+      try{
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'местный';
+        footer.textContent = 'Часовой пояс: ' + tz;
+      }catch(e){
+        footer.textContent = 'Часовой пояс: местный (браузер)';
+      }
+    }
+
+    update();
+    const timer = setInterval(update, 1000);
+  </script>
+</body>
+</html>
